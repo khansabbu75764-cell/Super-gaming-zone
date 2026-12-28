@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<title>Super Game Zone — Coin Catcher</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#26366b,#10152b 65%);color:#fff;font-family:system-ui,Arial,sans-serif;display:grid;place-items:center;padding:18px}
+main{width:min(100%,480px);text-align:center;background:#ffffff10;border:1px solid #ffffff25;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0006}
+h1{margin:0;color:#ffdc62;font-size:clamp(28px,8vw,40px)}.sub{color:#cbd5e1;margin:6px 0 20px}
+.stats{display:flex;justify-content:space-around;gap:10px;margin:18px 0}.stat{background:#ffffff12;border-radius:14px;padding:12px;flex:1}.stat b{display:block;font-size:25px;color:#ffdc62}
+#coin{width:180px;height:180px;border-radius:50%;margin:18px auto;display:grid;place-items:center;font-size:100px;background:radial-gradient(circle,#fff2a8,#e7a928 65%,#9b5b08);box-shadow:inset 0 5px 18px #fff8,0 10px 30px #0006;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform .08s}
+#coin:active{transform:scale(.92)}button{border:0;border-radius:12px;padding:13px 20px;font-weight:800;font-size:16px;background:#ffdc62;color:#1c2440;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+#message{min-height:48px;color:#e2e8f0}.how{font-size:13px;color:#cbd5e1;line-height:1.5}.footer{font-size:11px;color:#94a3b8;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 Super Game Zone</h1>
+  <div class="sub">Coin Catcher · मज़ेदार फ्री गेम</div>
+  <div class="stats">
+    <div class="stat">स्कोर<b id="score">0</b></div>
+    <div class="stat">समय<b id="time">30</b></div>
+    <div class="stat">बेस्ट<b id="best">0</b></div>
+  </div>
+  <div id="coin" role="button" aria-label="सिक्का पकड़ें" tabindex="0">🪙</div>
+  <button id="start">गेम शुरू करें</button>
+  <p id="message">शुरू करें दबाएँ, फिर 30 सेकंड में सिक्के पर जितना हो सके टैप करें।</p>
+  <div class="how">नियम: हर टैप पर 1 पॉइंट। समय खत्म होने पर आपका स्कोर दिखेगा।</div>
+  <div class="footer">यह मनोरंजन के लिए फ्री गेम है। इसमें पैसे लगाने या असली पैसे जीतने की सुविधा नहीं है।</div>
+</main>
+<script>
+let score=0,time=30,playing=false,timer=null;
+const $=id=>document.getElementById(id);
+let best=0;
+try{best=Number(localStorage.getItem('sgz-best')||0)}catch(e){}
+$('best').textContent=best;
+function tap(){
+ if(!playing)return;
+ score++;$('score').textContent=score;
+ $('coin').style.transform=`rotate(${(score%2?12:-12)}deg) scale(1.04)`;
+ setTimeout(()=>$('coin').style.transform='',90);
+}
+function finish(){
+ playing=false;clearInterval(timer);$('start').disabled=false;
+ if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem('sgz-best',String(best))}catch(e){}}
+ $('message').textContent=`समय पूरा! आपका स्कोर ${score} है। फिर से खेलने के लिए बटन दबाएँ।`;
+}
+function start(){
+ clearInterval(timer);score=0;time=30;playing=true;
+ $('score').textContent='0';$('time').textContent='30';$('message').textContent='शानदार! सिक्के पर जल्दी-जल्दी टैप करें!';
+ $('start').disabled=true;
+ timer=setInterval(()=>{time--;$('time').textContent=time;if(time<=0)finish()},1000);
+}
+$('coin').addEventListener('click',tap);
+$('coin').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+$('start').addEventListener('click',start);
+</script>
+</body>
+</html>
